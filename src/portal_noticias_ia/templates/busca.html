@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block conteudo %}
+<section class="busca-pagina">
+  <h1>Buscar notícias</h1>
+  <form class="busca-grande" action="busca.html" method="get" role="search">
+    <input id="campo-busca" type="search" name="q" placeholder="Digite um assunto, tag ou editoria" aria-label="Termo de busca" autocomplete="off">
+    <button type="submit" class="botao">Buscar</button>
+  </form>
+  <p id="busca-status" class="meta" aria-live="polite">Digite pelo menos 2 letras.</p>
+  <div id="busca-resultados" class="resultados"></div>
+  <noscript><p>A busca precisa de JavaScript. Navegue pelas <a href="index.html">editorias</a>.</p></noscript>
+</section>
+{% endblock %}
+{% block scripts %}
+<script src="assets/busca.js?v={{ css_v }}" defer></script>
+{% endblock %}

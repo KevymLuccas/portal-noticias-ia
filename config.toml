@@ -1,0 +1,109 @@
+# Portal de Notícias IA — configuração
+# Chaves de API NUNCA ficam aqui: use o arquivo .env (veja .env.example).
+
+[site]
+nome = "Portal de Notícias IA"
+slogan = "Notícias selecionadas e escritas com auxílio de IA"
+descricao = "Portal de notícias automatizado: fontes citadas, texto original e rótulo de IA em cada matéria."
+url = "https://exemplo.com.br"      # endereço público do site (usado em links, RSS, sitemap e redes)
+idioma = "pt-BR"
+fuso = "America/Sao_Paulo"
+saida = "public"                    # pasta do site gerado
+dados = "data"                      # banco SQLite e imagens
+itens_por_pagina = 24
+cor_destaque = "#e11d48"
+autor = "Redação IA"
+
+[ia]
+# demo (grátis, offline) | gemini | openai | anthropic | muse
+provedor = "demo"
+modelo = ""                          # vazio = modelo padrão do provedor (veja [ia.modelos])
+temperatura = 0.6
+max_tokens_saida = 1800
+# Preço por milhão de tokens (US$) do modelo escolhido — usado no teto de custo diário.
+preco_entrada_por_milhao = 0.0
+preco_saida_por_milhao = 0.0
+
+[ia.modelos]
+gemini = "gemini-3.8-flash"
+openai = "gpt-6.2-sol"
+anthropic = "claude-sonnet-5-5"
+muse = "muse-spark-1.3"
+
+[redacao]
+artigos_por_execucao = 5
+max_palavras_copiadas = 25           # rejeita textos que copiem mais que isso em sequência
+buscar_texto_completo = true         # lê a página original quando o robots.txt permite
+tentativas = 2
+
+[limites]
+artigos_por_dia = 30
+tokens_por_dia = 300000
+custo_maximo_dia_usd = 3.0
+
+[coleta]
+max_itens_por_feed = 15
+idade_maxima_horas = 48
+similaridade_titulo = 0.82
+respeitar_robots = true
+
+[[categorias]]
+nome = "Tecnologia"
+cor = "#2563eb"
+descricao = "Inteligência artificial, internet, gadgets, segurança digital e o mercado de tecnologia."
+feeds = [
+  { url = "https://g1.globo.com/rss/g1/tecnologia/", nome = "g1" },
+  { url = "https://canaltech.com.br/rss/", nome = "Canaltech" },
+  { url = "https://feeds.arstechnica.com/arstechnica/index", nome = "Ars Technica" },
+]
+
+[[categorias]]
+nome = "Economia"
+cor = "#059669"
+descricao = "Mercado, empregos, inflação, contas públicas e o seu bolso."
+feeds = [
+  { url = "https://g1.globo.com/rss/g1/economia/", nome = "g1" },
+  { url = "https://agenciabrasil.ebc.com.br/rss/economia/feed.xml", nome = "Agência Brasil" },
+  { url = "https://feeds.bbci.co.uk/news/business/rss.xml", nome = "BBC News" },
+]
+
+[[categorias]]
+nome = "Ciência"
+cor = "#7c3aed"
+descricao = "Pesquisa, saúde, espaço e meio ambiente."
+feeds = [
+  { url = "https://g1.globo.com/rss/g1/ciencia-e-saude/", nome = "g1" },
+  { url = "https://revistapesquisa.fapesp.br/feed/", nome = "Revista Pesquisa FAPESP" },
+  { url = "https://www.nasa.gov/news-release/feed/", nome = "NASA" },
+  { url = "https://www.sciencedaily.com/rss/all.xml", nome = "ScienceDaily" },
+]
+
+[redes]
+# Redes ativas: "automafantt" (recomendado), "meta", "webhook". Vazio = não posta.
+ativas = []
+espacamento_minutos = 0              # > 0 agenda os posts espaçados (ex.: 30 = um a cada 30 min)
+incluir_link = true
+max_por_execucao = 10
+
+[redes.automafantt]
+base_url = "https://automafantt.com.br/api/v1"
+account_ids = []                     # rode `portal-ia contas` para ver os IDs
+
+[redes.meta]
+graph_versao = "v26.0"
+facebook_page_id = ""
+instagram_user_id = ""
+marcar_ia = true
+
+[redes.webhook]
+url = ""
+
+[publicacao]
+# "" (só gera a pasta), "pasta", "rsync" ou "ftp"
+destino = ""
+pasta = ""
+rsync_destino = ""                   # ex.: usuario@servidor:/var/www/portal/
+ftp_host = ""
+ftp_usuario = ""                     # a senha vem de FTP_SENHA no .env
+ftp_diretorio = "/"
+ftp_tls = true

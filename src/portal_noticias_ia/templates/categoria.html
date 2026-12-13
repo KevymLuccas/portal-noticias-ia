@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% from "_macros.html" import card, lateral %}
+{% block conteudo %}
+<header class="cat-cab" style="--cor: {{ cat.cor }}">
+  <nav class="trilha" aria-label="Trilha de navegação"><a href="{{ raiz }}index.html">Início</a> <span aria-hidden="true">›</span> <span>{{ cat.nome }}</span></nav>
+  <h1>{{ cat.nome }}</h1>
+  <p>{{ cat.descricao or ('As notícias mais recentes de ' ~ cat.nome ~ ', escritas com auxílio de IA e com a fonte original citada.') }}</p>
+</header>
+<div class="duas-colunas">
+  <div>
+    {% if artigos %}
+    <div class="grade">
+      {% for a in artigos %}{{ card(a, raiz, loop.first) }}{% endfor %}
+    </div>
+    {% if paginas > 1 %}
+    <nav class="paginacao" aria-label="Paginação">
+      {% if anterior %}<a href="{{ anterior }}" rel="prev">← Anteriores</a>{% endif %}
+      <span>Página {{ pagina }} de {{ paginas }}</span>
+      {% if proxima %}<a href="{{ proxima }}" rel="next">Mais notícias →</a>{% endif %}
+    </nav>
+    {% endif %}
+    {% else %}
+    <section class="vazio"><h2>Ainda não há notícias nesta editoria</h2><p>Volte em breve: o portal é atualizado automaticamente.</p></section>
+    {% endif %}
+  </div>
+  {{ lateral(mais_recentes, raiz, site) }}
+</div>
+{% endblock %}

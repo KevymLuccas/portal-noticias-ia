@@ -1,0 +1,66 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "portal-noticias-ia"
+version = "1.0.0"
+description = "Um portal de notícias que roda sozinho: coleta feeds, escreve artigos originais com IA, gera um site estático e posta nas redes sociais."
+readme = "README.md"
+requires-python = ">=3.10"
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [{ name = "Kevym Luccas" }]
+keywords = ["noticias", "ia", "rss", "static-site", "gemini", "openai", "anthropic", "automacao", "redes-sociais"]
+classifiers = [
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Natural Language :: Portuguese (Brazilian)",
+    "Operating System :: OS Independent",
+    "Topic :: Internet :: WWW/HTTP :: Site Management",
+]
+dependencies = [
+    "httpx>=0.27",
+    "feedparser>=6.0",
+    "jinja2>=3.1",
+    "pillow>=10.1",
+    "pydantic>=2.5",
+    "python-dotenv>=1.0",
+    "tomli>=2.0; python_version < '3.11'",
+    "tzdata; sys_platform == 'win32'",
+]
+
+[project.optional-dependencies]
+gemini = ["google-genai>=1.0"]
+openai = ["openai>=1.40"]
+anthropic = ["anthropic>=0.40"]
+muse = ["openai>=1.40"]
+extracao = ["trafilatura>=1.8"]
+todos = [
+    "google-genai>=1.0",
+    "openai>=1.40",
+    "anthropic>=0.40",
+    "trafilatura>=1.8",
+]
+dev = ["pytest>=8", "html5lib>=1.1"]
+
+[project.scripts]
+portal-ia = "portal_noticias_ia.cli:main"
+
+[project.urls]
+Homepage = "https://github.com/KevymLuccas/portal-noticias-ia"
+Issues = "https://github.com/KevymLuccas/portal-noticias-ia/issues"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+portal_noticias_ia = ["templates/*.html", "templates/*.xml", "static/*", "modelos/*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q -m \"not rede\""
+markers = ["rede: testes que acessam a internet (desativados por padrão; rode com -m rede)"]

@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block conteudo %}
+<article class="materia pagina-texto">
+  <nav class="trilha" aria-label="Trilha de navegação"><a href="index.html">Início</a> <span aria-hidden="true">›</span> <span>Sobre</span></nav>
+  <h1>Sobre o {{ site.nome }}</h1>
+  <p class="linha-fina">{{ site.descricao }}</p>
+  <div class="materia-corpo">
+    <h2>Como funciona</h2>
+    <p>Este portal é atualizado automaticamente. Um programa acompanha feeds RSS públicos de veículos de imprensa, seleciona as notícias mais recentes e usa inteligência artificial para escrever uma matéria original em português, com outras palavras, a partir das informações divulgadas.</p>
+    <h2>Uso de inteligência artificial</h2>
+    <ul>
+      <li>Toda matéria traz o rótulo <strong>“Texto produzido com auxílio de IA a partir de &lt;fonte&gt;”</strong>.</li>
+      <li>A fonte original é sempre citada, com link, no início e no fim do texto.</li>
+      <li>Um verificador automático rejeita textos que repitam trechos longos da fonte.</li>
+      <li>As imagens de capa são artes próprias, geradas automaticamente; nenhuma foto de terceiros é copiada.</li>
+    </ul>
+    <h2>Fontes e direitos</h2>
+    <p>O portal lê apenas feeds RSS públicos e respeita o arquivo <code>robots.txt</code> de cada site. O texto completo das reportagens originais nunca é republicado: recomendamos sempre a leitura na fonte.</p>
+    <h2 id="correcoes">Correções e remoção</h2>
+    <p>IA pode errar. Se você encontrou uma informação incorreta, ou se é responsável por um veículo citado e deseja a remoção de uma matéria, entre em contato com os responsáveis por este site{% if site.politica_url %} pelo endereço <a href="{{ site.politica_url }}">{{ site.politica_url }}</a>{% endif %}.</p>
+  </div>
+</article>
+{% endblock %}

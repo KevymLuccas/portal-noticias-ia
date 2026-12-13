@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+{% from "_macros.html" import card, selo, lateral %}
+{% block meta %}
+<meta property="article:published_time" content="{{ a.data_iso }}">
+<meta property="article:section" content="{{ a.categoria.nome }}">
+{% for t in a.tags %}<meta property="article:tag" content="{{ t }}">
+{% endfor %}
+<script type="application/ld+json">
+{{ json_ld | safe }}
+</script>
+{% endblock %}
+{% block conteudo %}
+<div class="duas-colunas">
+  <article class="materia">
+    <nav class="trilha" aria-label="Trilha de navegação"><a href="{{ raiz }}index.html">Início</a> <span aria-hidden="true">›</span> <a href="{{ raiz }}categoria/{{ a.categoria.slug }}.html">{{ a.categoria.nome }}</a></nav>
+    {{ selo(a.categoria, raiz) }}
+    <h1>{{ a.titulo }}</h1>
+    <p class="linha-fina">{{ a.subtitulo }}</p>
+    <div class="materia-meta">
+      <div>
+        <strong>{{ site.autor }}</strong>
+        <span class="meta"><time datetime="{{ a.data_iso }}">{{ a.data_fmt }}</time> · {{ a.leitura }} min de leitura</span>
+      </div>
+      <div class="compartilhar" aria-label="Compartilhar">
+        <a href="https://wa.me/?text={{ (a.titulo ~ ' ' ~ a.url_abs) | urlencode }}" rel="noopener" target="_blank" aria-label="Compartilhar no WhatsApp">WhatsApp</a>
+        <a href="https://www.facebook.com/sharer/sharer.php?u={{ a.url_abs | urlencode }}" rel="noopener" target="_blank" aria-label="Compartilhar no Facebook">Facebook</a>
+        <a href="https://x.com/intent/post?url={{ a.url_abs | urlencode }}&amp;text={{ a.titulo | urlencode }}" rel="noopener" target="_blank" aria-label="Compartilhar no X">X</a>
+        <a href="https://www.linkedin.com/sharing/share-offsite/?url={{ a.url_abs | urlencode }}" rel="noopener" target="_blank" aria-label="Compartilhar no LinkedIn">LinkedIn</a>
+        <button type="button" class="copiar" data-url="{{ a.url_abs }}">Copiar link</button>
+      </div>
+    </div>
+    {% if a.img_capa %}
+    <figure class="materia-capa">
+      <img src="{{ raiz }}{{ a.img_capa }}" alt="Arte de capa: {{ a.titulo }}" width="1200" height="630" fetchpriority="high">
+      <figcaption>Arte: {{ site.nome }}</figcaption>
+    </figure>
+    {% endif %}
+    <div class="aviso-ia" role="note">
+      <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M12 2a10 10 0 1 1 0 20 10 10 0 0 1 0-20zm1 15v-6h-2v6h2zm0-8V7h-2v2h2z"/></svg>
+      <p>{{ a.rotulo_ia }}. <a href="{{ a.fonte_url }}" rel="noopener nofollow" target="_blank">Leia a reportagem original</a>.</p>
+    </div>
+    <div class="materia-corpo">
+{{ a.html | safe }}
+    </div>
+    <section class="fonte" aria-label="Fonte original">
+      <h2>Fonte original</h2>
+      <p>Esta matéria foi escrita com base em informações publicadas por <strong>{{ a.fonte_nome }}</strong>:
+        <a href="{{ a.fonte_url }}" rel="noopener nofollow" target="_blank">{{ a.fonte_url }}</a></p>
+      <p class="fonte-nota">{{ a.rotulo_ia }}. Encontrou um erro? Veja nossa <a href="{{ raiz }}sobre.html#correcoes">política de correções</a>.</p>
+    </section>
+    {% if a.tags %}
+    <ul class="tags" aria-label="Tags">
+      {% for t in a.tags %}<li><a href="{{ raiz }}busca.html?q={{ t | urlencode }}">#{{ t }}</a></li>{% endfor %}
+    </ul>
+    {% endif %}
+  </article>
+  {{ lateral(mais_recentes, raiz, site) }}
+</div>
+{% if relacionados %}
+<section class="relacionadas" aria-labelledby="t-rel">
+  <div class="secao-cab"><h2 id="t-rel">Leia também</h2></div>
+  <div class="grade">
+    {% for r in relacionados %}{{ card(r, raiz) }}{% endfor %}
+  </div>
+</section>
+{% endif %}
+{% endblock %}

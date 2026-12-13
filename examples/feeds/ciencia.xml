@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Feed FICTÍCIO (formato Atom) usado no modo demonstração e nos testes. Nenhuma destas notícias é real. -->
+<feed xmlns="http://www.w3.org/2005/Atom" xml:lang="pt-BR">
+  <title>Ciência Exemplo</title>
+  <link href="https://ciencia.example.com/"/>
+  <id>https://ciencia.example.com/</id>
+  <updated>2026-12-11T15:00:00-03:00</updated>
+  <entry>
+    <title>Pesquisadores identificam nova espécie de sapo na Mata Atlântica</title>
+    <link href="https://ciencia.example.com/2026/12/nova-especie-sapo"/>
+    <id>https://ciencia.example.com/2026/12/nova-especie-sapo</id>
+    <updated>2026-12-11T15:00:00-03:00</updated>
+    <summary>O anfíbio mede menos de dois centímetros e vive em bromélias de áreas montanhosas. A descoberta reforça a importância de proteger fragmentos de floresta que ainda guardam espécies desconhecidas.</summary>
+  </entry>
+  <entry>
+    <title>Satélite brasileiro de pequeno porte completa um ano em órbita enviando dados de queimadas</title>
+    <link href="https://ciencia.example.com/2026/12/satelite-queimadas-um-ano"/>
+    <id>https://ciencia.example.com/2026/12/satelite-queimadas-um-ano</id>
+    <updated>2026-12-11T09:40:00-03:00</updated>
+    <summary>O equipamento, do tamanho de uma caixa de sapatos, já enviou mais de 40 mil imagens. As informações ajudam brigadas a localizar focos de incêndio com algumas horas de antecedência.</summary>
+  </entry>
+  <entry>
+    <title>Estudo indica que caminhar 20 minutos por dia melhora a qualidade do sono</title>
+    <link href="https://ciencia.example.com/2026/12/caminhada-sono"/>
+    <id>https://ciencia.example.com/2026/12/caminhada-sono</id>
+    <updated>2026-12-10T19:10:00-03:00</updated>
+    <summary>Voluntários que mantiveram a rotina por três meses relataram dormir mais rápido e acordar menos durante a noite. Os autores ressaltam que o efeito foi maior entre quem caminhava pela manhã.</summary>
+  </entry>
+  <entry>
+    <title>Telescópio registra cometa que só volta a passar perto da Terra daqui a 400 anos</title>
+    <link href="https://ciencia.example.com/2026/12/cometa-400-anos"/>
+    <id>https://ciencia.example.com/2026/12/cometa-400-anos</id>
+    <updated>2026-12-10T08:25:00-03:00</updated>
+    <summary>Astrônomos amadores também conseguiram fotografar o objeto com binóculos em locais sem poluição luminosa. O cometa poderá ser visto no céu do Hemisfério Sul até meados de janeiro.</summary>
+  </entry>
+  <entry>
+    <title>Bactéria encontrada em solo do Cerrado degrada plástico em laboratório</title>
+    <link href="https://ciencia.example.com/2026/12/bacteria-plastico-cerrado"/>
+    <id>https://ciencia.example.com/2026/12/bacteria-plastico-cerrado</id>
+    <updated>2026-12-09T13:00:00-03:00</updated>
+    <summary>O micro-organismo reduziu em 30% a massa de amostras de polietileno em oito semanas. A equipe agora quer entender quais enzimas participam do processo e se ele pode ser acelerado.</summary>
+  </entry>
+  <entry>
+    <title>Vacina experimental contra dengue mostra boa resposta em fase inicial de testes</title>
+    <link href="https://ciencia.example.com/2026/12/vacina-dengue-fase-inicial"/>
+    <id>https://ciencia.example.com/2026/12/vacina-dengue-fase-inicial</id>
+    <updated>2026-12-08T10:30:00-03:00</updated>
+    <summary>Os participantes produziram anticorpos contra os quatro sorotipos do vírus, sem efeitos colaterais graves. A próxima etapa vai avaliar a proteção em um grupo maior de voluntários de diferentes idades.</summary>
+  </entry>
+</feed>

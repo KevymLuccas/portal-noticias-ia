@@ -1,0 +1,30 @@
+# Sobe o worker (coleta → IA → site → redes a cada 60 min) e um nginx servindo o site.
+#   cp .env.example .env      # preencha as chaves que for usar
+#   docker compose up -d --build
+#   abra http://localhost:8080
+services:
+  worker:
+    build: .
+    restart: unless-stopped
+    command: ["agendar", "--a-cada", "60"]
+    env_file:
+      - path: .env
+        required: false
+    volumes:
+      - ./config.toml:/portal/config.toml:ro
+      - ./data:/portal/data
+      - site:/portal/public
+
+  web:
+    image: nginx:1.27-alpine
+    restart: unless-stopped
+    depends_on:
+      - worker
+    ports:
+      - "8080:80"
+    volumes:
+      - site:/usr/share/nginx/html:ro
+      - ./deploy/nginx.conf:/etc/nginx/conf.d/default.conf:ro
+
+volumes:
+  site:

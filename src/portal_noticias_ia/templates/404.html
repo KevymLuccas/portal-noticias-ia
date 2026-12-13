@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% from "_macros.html" import linha %}
+{% block conteudo %}
+<section class="vazio">
+  <p class="erro-codigo">404</p>
+  <h1>Página não encontrada</h1>
+  <p>A notícia pode ter sido movida ou removida. Que tal ver as mais recentes?</p>
+  <p><a class="botao" href="index.html">Ir para a página inicial</a></p>
+</section>
+{% if mais_recentes %}
+<section class="grade grade-3">
+  {% for a in mais_recentes[:3] %}{{ linha(a, raiz) }}{% endfor %}
+</section>
+{% endif %}
+{% endblock %}

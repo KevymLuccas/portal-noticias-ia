@@ -1,0 +1,55 @@
+{% macro selo(cat, raiz) -%}
+<a class="selo" href="{{ raiz }}categoria/{{ cat.slug }}.html" style="--cor: {{ cat.cor }}">{{ cat.nome }}</a>
+{%- endmacro %}
+
+{% macro card(a, raiz, eager=false) -%}
+<article class="card">
+  <a class="card-img" href="{{ raiz }}{{ a.url }}" tabindex="-1" aria-hidden="true">
+    {% if a.img_mini %}<img src="{{ raiz }}{{ a.img_mini }}" alt="" width="640" height="336" {% if eager %}fetchpriority="high"{% else %}loading="lazy"{% endif %} decoding="async">{% endif %}
+  </a>
+  <div class="card-corpo">
+    {{ selo(a.categoria, raiz) }}
+    <h3><a href="{{ raiz }}{{ a.url }}">{{ a.titulo }}</a></h3>
+    <p>{{ a.subtitulo }}</p>
+    <div class="meta"><time datetime="{{ a.data_iso }}">{{ a.data_curta }}</time><span>·</span><span>{{ a.leitura }} min de leitura</span></div>
+  </div>
+</article>
+{%- endmacro %}
+
+{% macro linha(a, raiz) -%}
+<article class="linha">
+  <a class="linha-img" href="{{ raiz }}{{ a.url }}" tabindex="-1" aria-hidden="true">
+    {% if a.img_mini %}<img src="{{ raiz }}{{ a.img_mini }}" alt="" width="640" height="336" loading="lazy" decoding="async">{% endif %}
+  </a>
+  <div>
+    {{ selo(a.categoria, raiz) }}
+    <h3><a href="{{ raiz }}{{ a.url }}">{{ a.titulo }}</a></h3>
+    <div class="meta"><time datetime="{{ a.data_iso }}">{{ a.data_curta }}</time></div>
+  </div>
+</article>
+{%- endmacro %}
+
+{% macro lateral(mais_recentes, raiz, site) -%}
+<aside class="lateral" aria-label="Destaques laterais">
+  {% if mais_recentes %}
+  <section class="caixa">
+    <h2 class="caixa-titulo">Mais recentes</h2>
+    <ol class="numerada">
+      {% for a in mais_recentes %}
+      <li><a href="{{ raiz }}{{ a.url }}">{{ a.titulo }}</a><span class="meta">{{ a.categoria.nome }} · {{ a.data_curta }}</span></li>
+      {% endfor %}
+    </ol>
+  </section>
+  {% endif %}
+  <section class="caixa caixa-ia">
+    <h2 class="caixa-titulo">Transparência</h2>
+    <p>Todas as matérias são escritas com auxílio de inteligência artificial a partir de veículos identificados, com link para a fonte original.</p>
+    <a class="botao-sec" href="{{ raiz }}sobre.html">Conheça a política editorial</a>
+  </section>
+  <section class="caixa">
+    <h2 class="caixa-titulo">Receba as notícias</h2>
+    <p>Assine o feed RSS no seu leitor favorito.</p>
+    <a class="botao" href="{{ raiz }}rss.xml">Assinar RSS</a>
+  </section>
+</aside>
+{%- endmacro %}

@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Feed FICTÍCIO usado no modo demonstração e nos testes. Nenhuma destas notícias é real. -->
+<rss version="2.0">
+  <channel>
+    <title>Tecnologia Exemplo</title>
+    <link>https://tecnologia.example.com/</link>
+    <description>Feed de demonstração com notícias fictícias de tecnologia.</description>
+    <language>pt-br</language>
+    <item>
+      <title>Startup brasileira lança assistente de voz que funciona sem internet em celulares simples</title>
+      <link>https://tecnologia.example.com/2026/12/assistente-voz-offline?utm_source=rss</link>
+      <description><![CDATA[<p>Uma startup de Recife apresentou nesta semana um assistente de voz capaz de responder perguntas e ditar mensagens sem conexão com a internet. O sistema roda em aparelhos de entrada com 3 GB de memória e entende sotaques de diferentes regiões do país.</p>]]></description>
+      <pubDate>Fri, 11 Dec 2026 13:20:00 -0300</pubDate>
+    </item>
+    <item>
+      <title>Governo abre consulta pública sobre regras para uso de IA em serviços digitais</title>
+      <link>https://tecnologia.example.com/2026/12/consulta-publica-ia-servicos</link>
+      <description>A consulta fica aberta por 45 dias e recebe sugestões de empresas, pesquisadores e cidadãos. O texto prevê avisos claros sempre que um atendimento for feito por sistemas automatizados.</description>
+      <pubDate>Fri, 11 Dec 2026 10:05:00 -0300</pubDate>
+    </item>
+    <item>
+      <title>Fabricante anuncia notebook com bateria que dura dois dias de uso contínuo</title>
+      <link>https://tecnologia.example.com/2026/12/notebook-bateria-dois-dias</link>
+      <description>O modelo usa um novo processador de baixo consumo e tela com taxa de atualização variável. A empresa afirma que o aparelho chega às lojas brasileiras no primeiro trimestre com preço ainda não divulgado.</description>
+      <pubDate>Thu, 10 Dec 2026 18:40:00 -0300</pubDate>
+    </item>
+    <item>
+      <title>Golpe com falso boleto de streaming cresce no fim do ano, alertam especialistas</title>
+      <link>https://tecnologia.example.com/2026/12/golpe-boleto-streaming</link>
+      <description>Criminosos enviam mensagens imitando serviços de vídeo e cobram uma suposta renovação de assinatura. Pesquisadores de segurança recomendam conferir sempre o remetente e pagar apenas dentro do aplicativo oficial.</description>
+      <pubDate>Thu, 10 Dec 2026 15:12:00 -0300</pubDate>
+    </item>
+    <item>
+      <title>Universidade cria rede 5G experimental para conectar fazendas no interior</title>
+      <link>https://tecnologia.example.com/2026/12/rede-5g-fazendas</link>
+      <description>O projeto-piloto liga sensores de umidade e estações meteorológicas em propriedades rurais. Os dados ajudam pequenos produtores a decidir o melhor momento para irrigar e colher.</description>
+      <pubDate>Wed, 09 Dec 2026 09:30:00 -0300</pubDate>
+    </item>
+    <item>
+      <title>Aplicativo de transporte público passa a mostrar lotação dos ônibus em tempo real</title>
+      <link>https://tecnologia.example.com/2026/12/app-lotacao-onibus</link>
+      <description>A novidade usa contadores instalados nas portas dos veículos para estimar quantos passageiros estão a bordo. A função começa a valer em três capitais e deve ser ampliada no próximo ano.</description>
+      <pubDate>Tue, 08 Dec 2026 16:45:00 -0300</pubDate>
+    </item>
+  </channel>
+</rss>

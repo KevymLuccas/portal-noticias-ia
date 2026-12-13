@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Feed FICTÍCIO usado no modo demonstração e nos testes. Nenhuma destas notícias é real. -->
+<rss version="2.0">
+  <channel>
+    <title>Economia Exemplo</title>
+    <link>https://economia.example.com/</link>
+    <description>Feed de demonstração com notícias fictícias de economia.</description>
+    <language>pt-br</language>
+    <item>
+      <title>Vendas do comércio no Natal devem crescer 4%, projeta associação do varejo</title>
+      <link>https://economia.example.com/2026/12/vendas-natal-projecao</link>
+      <description>A estimativa considera a melhora do emprego formal e a redução gradual dos juros ao longo do ano. Os setores de eletrônicos e brinquedos devem liderar a alta, enquanto o vestuário tende a ficar estável.</description>
+      <pubDate>Fri, 11 Dec 2026 12:00:00 -0300</pubDate>
+    </item>
+    <item>
+      <title>Pequenas empresas ganham nova linha de crédito com juros reduzidos para inovação</title>
+      <link>https://economia.example.com/2026/12/credito-pequenas-empresas</link>
+      <description>O programa oferece financiamento para compra de equipamentos e contratação de serviços de tecnologia. Os pedidos podem ser feitos a partir de janeiro em bancos públicos e cooperativas de crédito.</description>
+      <pubDate>Fri, 11 Dec 2026 09:15:00 -0300</pubDate>
+    </item>
+    <item>
+      <title>Preço do café no supermercado recua pela primeira vez em oito meses</title>
+      <link>https://economia.example.com/2026/12/preco-cafe-recua</link>
+      <description>A queda acompanha a safra maior e a acomodação das cotações internacionais. Mesmo com o recuo, o produto segue mais caro do que no mesmo período do ano passado.</description>
+      <pubDate>Thu, 10 Dec 2026 17:30:00 -0300</pubDate>
+    </item>
+    <item>
+      <title>Trabalho por aplicativo: pesquisa mostra que renda média subiu, mas jornada também</title>
+      <link>https://economia.example.com/2026/12/pesquisa-trabalho-aplicativo</link>
+      <description>Levantamento com motoristas e entregadores aponta aumento de rendimento nominal ao longo de 2026. Por outro lado, a carga semanal passou de 44 horas para a maioria dos entrevistados.</description>
+      <pubDate>Thu, 10 Dec 2026 11:00:00 -0300</pubDate>
+    </item>
+    <item>
+      <title>Exportações de frutas batem recorde com abertura de novos mercados na Ásia</title>
+      <link>https://economia.example.com/2026/12/exportacoes-frutas-recorde</link>
+      <description>Manga, uva e melão puxaram o resultado, com embarques concentrados no Nordeste. Produtores dizem que a certificação sanitária foi decisiva para conquistar compradores estrangeiros.</description>
+      <pubDate>Wed, 09 Dec 2026 14:20:00 -0300</pubDate>
+    </item>
+    <item>
+      <title>Décimo terceiro: saiba como organizar o orçamento antes das festas</title>
+      <link>https://economia.example.com/2026/12/decimo-terceiro-orcamento</link>
+      <description>Planejadores financeiros sugerem quitar dívidas caras antes de pensar em presentes. Reservar parte do valor para os impostos e despesas de janeiro também ajuda a começar o ano sem aperto.</description>
+      <pubDate>Tue, 08 Dec 2026 08:00:00 -0300</pubDate>
+    </item>
+  </channel>
+</rss>

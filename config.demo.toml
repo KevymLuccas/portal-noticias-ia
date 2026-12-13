@@ -1,0 +1,40 @@
+# Configuração de DEMONSTRAÇÃO: feeds fictícios locais + redator "demo".
+# Roda 100% offline e sem chave:  portal-ia rodar --config config.demo.toml
+
+[site]
+nome = "Portal de Notícias IA"
+slogan = "Notícias selecionadas e escritas com auxílio de IA"
+url = "https://exemplo.com.br"
+saida = "public"
+dados = "data/demo"
+
+[ia]
+provedor = "demo"
+
+[redacao]
+artigos_por_execucao = 18
+buscar_texto_completo = false
+
+[limites]
+artigos_por_dia = 100
+
+[coleta]
+idade_maxima_horas = 0      # 0 = aceita notícias de qualquer data (os feeds de exemplo são fixos)
+
+[[categorias]]
+nome = "Tecnologia"
+cor = "#2563eb"
+descricao = "Inteligência artificial, internet, gadgets, segurança digital e o mercado de tecnologia."
+feeds = [{ url = "examples/feeds/tecnologia.xml", nome = "Tecnologia Exemplo" }]
+
+[[categorias]]
+nome = "Economia"
+cor = "#059669"
+descricao = "Mercado, empregos, inflação, contas públicas e o seu bolso."
+feeds = [{ url = "examples/feeds/economia.xml", nome = "Economia Exemplo" }]
+
+[[categorias]]
+nome = "Ciência"
+cor = "#7c3aed"
+descricao = "Pesquisa, saúde, espaço e meio ambiente."
+feeds = [{ url = "examples/feeds/ciencia.xml", nome = "Ciência Exemplo" }]
