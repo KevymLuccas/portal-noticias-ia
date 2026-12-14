@@ -159,11 +159,15 @@ class GeradorSite:
         assets.mkdir(parents=True, exist_ok=True)
         estaticos = _pasta_pacote("static")
         hash_css = hashlib.sha1()
-        for arq in sorted(estaticos.iterdir()):
-            if arq.is_file():
+        # Copia recursivamente (inclui as fontes em static/fontes/) e usa o conteúdo como versão do cache.
+        for arq in sorted(estaticos.rglob("*")):
+            if arq.is_file() and "__pycache__" not in arq.parts:
+                rel = arq.relative_to(estaticos)
                 dados = arq.read_bytes()
+                hash_css.update(rel.as_posix().encode())
                 hash_css.update(dados)
-                (assets / arq.name).write_bytes(dados)
+                (assets / rel).parent.mkdir(parents=True, exist_ok=True)
+                (assets / rel).write_bytes(dados)
         self._css_v = hash_css.hexdigest()[:8]
         cor = self.cfg.site.cor_destaque
         (saida / "favicon.svg").write_text(gerar_logo_svg(self.cfg.site.nome, cor), encoding="utf-8")
@@ -225,14 +229,20 @@ class GeradorSite:
 
         # Home
         por_cat = {c.slug: [v for v in vms if v["categoria"].slug == c.slug] for c in self.cfg.categorias}
+        # Primeira página como a de um jornal: manchete + duas chamadas abaixo dela, coluna de
+        # chamadas à direita e a lista "Últimas" à esquerda (o que sobrar, em ordem cronológica).
         destaque = vms[:1]
-        laterais = vms[1:4]
-        ultimas = vms[4:16] if len(vms) > 6 else vms[1:]
+        secundarias = vms[1:5]
+        coluna = vms[5:8]
+        ultimas = vms[8:15]
+        # Nas seções por editoria, as matérias que ainda não apareceram no alto da página vêm primeiro.
+        no_alto = {v["slug"] for v in vms[:8]}
+        secoes = {slug: sorted(lista, key=lambda v: v["slug"] in no_alto) for slug, lista in por_cat.items()}
         ctx = self._contexto("", f"{site.nome} — {site.slogan}", site.descricao, "")
         self._render(
             "index.html", saida / "index.html", **ctx,
-            destaque=destaque[0] if destaque else None, laterais=laterais, ultimas=ultimas,
-            mais_recentes=vms[:6], por_categoria=por_cat, total=len(vms),
+            destaque=destaque[0] if destaque else None, secundarias=secundarias, coluna=coluna, ultimas=ultimas,
+            mais_recentes=vms[:6], por_categoria=secoes, total=len(vms),
         )
         res.paginas.append("index.html")
 

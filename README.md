@@ -10,8 +10,16 @@ estático** rápido e posta nas redes.
 Funciona **100% offline no modo demo** (sem chave e sem custo) para você ver tudo antes de ligar a IA de verdade.
 
 <p align="center">
-  <img src="docs/home.png" alt="Página inicial do portal gerado no modo demo" width="49%">
-  <img src="docs/artigo.png" alt="Página de matéria com rótulo de IA e link para a fonte original" width="49%">
+  <img src="docs/home.png" alt="Capa do jornal fictício Gazeta Austral, gerado no modo demo" width="49%">
+  <img src="docs/artigo.png" alt="Página de matéria com rótulo de IA e link para a reportagem original" width="49%">
+</p>
+
+O demo publica a **Gazeta Austral**, um jornal fictício (não existe; o nome, o slogan e as cores ficam em
+`[site]` e `[[categorias]]` no `config.toml`). O layout segue o de um jornal digital: papel claro, manchetes em
+serifa, apoio em sans discreta, fios de 1px, grade de colunas com manchete dominante e chapéus em versalete.
+
+<p align="center">
+  <img src="docs/capas.png" alt="Capas tipográficas geradas: card 1080x1350 e dois cards 1200x630" width="80%">
 </p>
 
 ## O que ele faz
@@ -24,11 +32,13 @@ Funciona **100% offline no modo demo** (sem chave e sem custo) para você ver tu
 - **Anti-cópia**: a matéria é rejeitada (e reescrita) se repetir mais de **25 palavras seguidas** da fonte.
 - **Transparência**: toda matéria cita e linka a fonte e traz o rótulo
   _"Texto produzido com auxílio de IA a partir de &lt;fonte&gt;"_ — no site, no RSS e na legenda das redes.
-- **Capas geradas localmente** com Pillow: 1080x1350 (feed do Instagram/Facebook) e 1200x630 (Open Graph),
-  sem baixar imagens de terceiros e sem problemas de direito autoral.
+- **Capas tipográficas geradas localmente** com Pillow: 1080x1350 (feed do Instagram/Facebook) e 1200x630
+  (Open Graph), com bloco de cor sólida da editoria, chapéu, manchete em serifa e crédito. Nenhuma imagem de
+  terceiros é baixada, então não há problema de direito autoral. As fontes (Source Serif 4 e Libre Franklin,
+  licença OFL) vêm junto do pacote.
 - **Site estático** com Jinja2: home, páginas por categoria (com paginação), matérias, busca local, `rss.xml`,
-  `sitemap.xml`, `robots.txt`, Open Graph/Twitter Cards e **JSON-LD `NewsArticle`**. Tema claro/escuro,
-  responsivo e com imagens _lazy_.
+  `sitemap.xml`, `robots.txt`, Open Graph/Twitter Cards e **JSON-LD `NewsArticle`**. Modo claro (padrão) e
+  noturno, responsivo, com imagens _lazy_ e nota "Como produzimos" em cada matéria.
 - **Redes sociais**: [AutomaFantt](https://automafantt.com.br) (Instagram, Facebook, TikTok e outras com uma
   chave só), **Meta Graph API** direta (Facebook + Instagram) ou **webhook** genérico (Zapier, Make, n8n...).
 - **Custos sob controle**: limite diário de matérias, de tokens e de custo em dólar, retentativas com _backoff_
@@ -295,12 +305,12 @@ recomendamos mantê-las:
 
 | Seção | Chave | Padrão | Descrição |
 | --- | --- | --- | --- |
-| `[site]` | `nome`, `slogan`, `descricao` | — | Identidade do portal |
+| `[site]` | `nome`, `slogan`, `descricao` | `Gazeta Austral` (fictício) | Identidade do jornal: troque pelo seu |
 | | `url` | `https://exemplo.com.br` | Endereço público (canonical, RSS, sitemap, redes) |
 | | `saida` / `dados` | `public` / `data` | Pasta do site gerado / banco e imagens |
 | | `fuso` | `America/Sao_Paulo` | Fuso usado nas datas e no "dia" dos limites |
 | | `itens_por_pagina` | `24` | Matérias por página de categoria |
-| | `cor_destaque`, `autor`, `fonte_ttf`, `politica_url` | — | Visual, assinatura, fonte das capas e página de correções |
+| | `cor_destaque`, `autor`, `fonte_ttf`, `politica_url` | — | Cor de destaque, assinatura, fonte da manchete das capas e página de correções |
 | `[ia]` | `provedor` | `demo` | `demo`, `gemini`, `openai`, `anthropic` ou `muse` |
 | | `modelo` | `""` | Vazio = padrão do provedor (ou `[ia.modelos]`) |
 | | `temperatura`, `max_tokens_saida` | `0.6`, `1800` | Parâmetros de geração |

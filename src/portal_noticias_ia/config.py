@@ -58,7 +58,7 @@ class Feed(_Base):
 class Categoria(_Base):
     nome: str
     slug: str = ""
-    cor: str = "#2563eb"
+    cor: str = "#1f4e79"
     descricao: str = ""
     feeds: list[Feed] = Field(default_factory=list)
 
@@ -77,8 +77,8 @@ class Categoria(_Base):
 
 
 class SiteCfg(_Base):
-    nome: str = "Portal de Notícias IA"
-    slogan: str = "Notícias selecionadas e escritas com auxílio de IA"
+    nome: str = "Gazeta Austral"
+    slogan: str = "Notícias do dia, redigidas com auxílio de IA e sempre com a fonte"
     descricao: str = "Portal de notícias automatizado: fontes citadas, texto original e rótulo de IA em cada matéria."
     url: str = "https://exemplo.com.br"
     idioma: str = "pt-BR"
@@ -86,7 +86,7 @@ class SiteCfg(_Base):
     saida: str = "public"
     dados: str = "data"
     itens_por_pagina: int = Field(24, ge=4, le=200)
-    cor_destaque: str = "#e11d48"
+    cor_destaque: str = "#9f1d20"
     autor: str = "Redação IA"
     fonte_ttf: str = ""
     politica_url: str = ""

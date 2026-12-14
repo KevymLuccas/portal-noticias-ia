@@ -41,10 +41,9 @@
       }).slice(0, 50);
       status.textContent = achados.length ? achados.length + " resultado(s)" : "Nenhuma notícia encontrada.";
       lista.innerHTML = achados.map(function (a) {
-        return '<article class="linha"><a class="linha-img" href="' + esc(a.u) + '" tabindex="-1" aria-hidden="true">' +
-          (a.i ? '<img src="' + esc(a.i) + '" alt="" width="640" height="336" loading="lazy">' : "") +
-          '</a><div><span class="selo">' + esc(a.c) + '</span><h3><a href="' + esc(a.u) + '">' + esc(a.t) +
-          '</a></h3><p class="meta">' + esc(a.d) + "</p></div></article>";
+        return '<article class="linha"><p class="linha-hora">' + esc(a.d) + '</p><div><span class="chapeu">' +
+          esc(a.c) + '</span><h3><a href="' + esc(a.u) + '">' + esc(a.t) + '</a></h3><p class="fina">' +
+          esc(a.s) + "</p></div></article>";
       }).join("");
     });
   }

@@ -58,7 +58,7 @@ Issues = "https://github.com/KevymLuccas/portal-noticias-ia/issues"
 where = ["src"]
 
 [tool.setuptools.package-data]
-portal_noticias_ia = ["templates/*.html", "templates/*.xml", "static/*", "modelos/*"]
+portal_noticias_ia = ["templates/*.html", "templates/*.xml", "static/*", "static/fontes/*", "fontes/*", "modelos/*"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

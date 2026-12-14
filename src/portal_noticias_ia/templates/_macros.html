@@ -1,39 +1,38 @@
 {% macro selo(cat, raiz) -%}
-<a class="selo" href="{{ raiz }}categoria/{{ cat.slug }}.html" style="--cor: {{ cat.cor }}">{{ cat.nome }}</a>
+<a class="chapeu" href="{{ raiz }}categoria/{{ cat.slug }}.html" style="--cor: {{ cat.cor }}">{{ cat.nome }}</a>
 {%- endmacro %}
 
-{% macro card(a, raiz, eager=false) -%}
-<article class="card">
-  <a class="card-img" href="{{ raiz }}{{ a.url }}" tabindex="-1" aria-hidden="true">
-    {% if a.img_mini %}<img src="{{ raiz }}{{ a.img_mini }}" alt="" width="640" height="336" {% if eager %}fetchpriority="high"{% else %}loading="lazy"{% endif %} decoding="async">{% endif %}
-  </a>
-  <div class="card-corpo">
-    {{ selo(a.categoria, raiz) }}
-    <h3><a href="{{ raiz }}{{ a.url }}">{{ a.titulo }}</a></h3>
-    <p>{{ a.subtitulo }}</p>
-    <div class="meta"><time datetime="{{ a.data_iso }}">{{ a.data_curta }}</time><span>·</span><span>{{ a.leitura }} min de leitura</span></div>
-  </div>
+{% macro meta(a, fonte=false) -%}
+<p class="meta"><time datetime="{{ a.data_iso }}">{{ a.data_curta }}</time>{% if fonte %} · com informações de {{ a.fonte_nome }}{% endif %}</p>
+{%- endmacro %}
+
+{# Chamada de texto: chapéu, título e (opcional) linha fina. "nivel" controla o corpo do título. #}
+{% macro chamada(a, raiz, nivel="m", linha_fina=true, chapeu=true, com_meta=true) -%}
+<article class="chamada chamada-{{ nivel }}">
+  {% if chapeu %}{{ selo(a.categoria, raiz) }}{% endif %}
+  <h3><a href="{{ raiz }}{{ a.url }}">{{ a.titulo }}</a></h3>
+  {% if linha_fina %}<p class="fina">{{ a.subtitulo }}</p>{% endif %}
+  {% if com_meta %}{{ meta(a) }}{% endif %}
 </article>
 {%- endmacro %}
 
+{# Linha de lista (categoria, busca, 404): hora à esquerda, chamada à direita. #}
 {% macro linha(a, raiz) -%}
 <article class="linha">
-  <a class="linha-img" href="{{ raiz }}{{ a.url }}" tabindex="-1" aria-hidden="true">
-    {% if a.img_mini %}<img src="{{ raiz }}{{ a.img_mini }}" alt="" width="640" height="336" loading="lazy" decoding="async">{% endif %}
-  </a>
+  <p class="linha-hora"><time datetime="{{ a.data_iso }}">{{ a.data_curta }}</time></p>
   <div>
     {{ selo(a.categoria, raiz) }}
     <h3><a href="{{ raiz }}{{ a.url }}">{{ a.titulo }}</a></h3>
-    <div class="meta"><time datetime="{{ a.data_iso }}">{{ a.data_curta }}</time></div>
+    <p class="fina">{{ a.subtitulo }}</p>
   </div>
 </article>
 {%- endmacro %}
 
 {% macro lateral(mais_recentes, raiz, site) -%}
-<aside class="lateral" aria-label="Destaques laterais">
+<aside class="lateral" aria-label="Mais lidas e transparência">
   {% if mais_recentes %}
-  <section class="caixa">
-    <h2 class="caixa-titulo">Mais recentes</h2>
+  <section class="bloco">
+    <h2 class="rubrica">Mais recentes</h2>
     <ol class="numerada">
       {% for a in mais_recentes %}
       <li><a href="{{ raiz }}{{ a.url }}">{{ a.titulo }}</a><span class="meta">{{ a.categoria.nome }} · {{ a.data_curta }}</span></li>
@@ -41,15 +40,12 @@
     </ol>
   </section>
   {% endif %}
-  <section class="caixa caixa-ia">
-    <h2 class="caixa-titulo">Transparência</h2>
-    <p>Todas as matérias são escritas com auxílio de inteligência artificial a partir de veículos identificados, com link para a fonte original.</p>
-    <a class="botao-sec" href="{{ raiz }}sobre.html">Conheça a política editorial</a>
-  </section>
-  <section class="caixa">
-    <h2 class="caixa-titulo">Receba as notícias</h2>
-    <p>Assine o feed RSS no seu leitor favorito.</p>
-    <a class="botao" href="{{ raiz }}rss.xml">Assinar RSS</a>
+  {{ caller() if caller else '' }}
+  <section class="bloco nota-redacao">
+    <h2 class="rubrica">Como produzimos</h2>
+    <p>As matérias publicadas aqui são redigidas com auxílio de inteligência artificial a partir de reportagens de veículos identificados. Cada texto cita e linka a fonte original.</p>
+    <p><a class="seta" href="{{ raiz }}sobre.html">Leia a política editorial</a></p>
+    <p><a class="seta" href="{{ raiz }}rss.xml">Assine o feed RSS</a></p>
   </section>
 </aside>
 {%- endmacro %}

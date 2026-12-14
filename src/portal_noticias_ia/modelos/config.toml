@@ -2,8 +2,8 @@
 # Chaves de API NUNCA ficam aqui: use o arquivo .env (veja .env.example).
 
 [site]
-nome = "Portal de Notícias IA"
-slogan = "Notícias selecionadas e escritas com auxílio de IA"
+nome = "Gazeta Austral"              # nome fictício de exemplo: troque pelo nome do seu jornal
+slogan = "Notícias do dia, redigidas com auxílio de IA e sempre com a fonte"
 descricao = "Portal de notícias automatizado: fontes citadas, texto original e rótulo de IA em cada matéria."
 url = "https://exemplo.com.br"      # endereço público do site (usado em links, RSS, sitemap e redes)
 idioma = "pt-BR"
@@ -11,7 +11,7 @@ fuso = "America/Sao_Paulo"
 saida = "public"                    # pasta do site gerado
 dados = "data"                      # banco SQLite e imagens
 itens_por_pagina = 24
-cor_destaque = "#e11d48"
+cor_destaque = "#9f1d20"
 autor = "Redação IA"
 
 [ia]
@@ -49,7 +49,7 @@ respeitar_robots = true
 
 [[categorias]]
 nome = "Tecnologia"
-cor = "#2563eb"
+cor = "#1f4e79"
 descricao = "Inteligência artificial, internet, gadgets, segurança digital e o mercado de tecnologia."
 feeds = [
   { url = "https://g1.globo.com/rss/g1/tecnologia/", nome = "g1" },
@@ -59,7 +59,7 @@ feeds = [
 
 [[categorias]]
 nome = "Economia"
-cor = "#059669"
+cor = "#2e5e4e"
 descricao = "Mercado, empregos, inflação, contas públicas e o seu bolso."
 feeds = [
   { url = "https://g1.globo.com/rss/g1/economia/", nome = "g1" },
@@ -69,7 +69,7 @@ feeds = [
 
 [[categorias]]
 nome = "Ciência"
-cor = "#7c3aed"
+cor = "#7a2e3b"
 descricao = "Pesquisa, saúde, espaço e meio ambiente."
 feeds = [
   { url = "https://g1.globo.com/rss/g1/ciencia-e-saude/", nome = "g1" },

@@ -1,55 +1,81 @@
 """Etapa 3 — capas próprias geradas com Pillow (nenhuma imagem de terceiros é copiada).
 
+As capas são tipográficas, no espírito de um card editorial de jornal: papel claro, nome do
+jornal no alto com fio duplo, um bloco de cor sólida (a cor da editoria, escurecida até ficar
+sóbria e legível), chapéu em versalete, manchete em serifa e crédito pequeno. Sem degradês,
+sem sombras, sem ícones.
+
 Para cada matéria são gerados:
 
 * ``social.png`` / ``social.jpg`` — 1080x1350 (retrato 4:5, ideal para Instagram/Facebook);
 * ``og.png`` — 1200x630 (Open Graph / Twitter Card);
-* ``capa.webp`` e ``mini.webp`` — versões leves para o site.
+* ``capa.webp`` e ``mini.webp`` — versões leves (bloco de cor sangrado) para o site.
+
+As fontes (Source Serif 4 e Libre Franklin, licença OFL) vêm junto do pacote, então a arte sai
+igual em qualquer sistema. ``[site].fonte_ttf`` troca a fonte da manchete.
 """
 
 from __future__ import annotations
 
-import hashlib
+import colorsys
 from datetime import datetime
 from pathlib import Path
 
-from PIL import Image, ImageDraw, ImageFilter, ImageFont
+from PIL import Image, ImageDraw, ImageFont
 
 TAMANHO_SOCIAL = (1080, 1350)
 TAMANHO_OG = (1200, 630)
 TAMANHO_MINI = (640, 336)
 
-_FONTES_NEGRITO = [
-    "DejaVuSans-Bold.ttf",
-    "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf",
-    "/usr/share/fonts/dejavu/DejaVuSans-Bold.ttf",
-    "/usr/share/fonts/truetype/liberation/LiberationSans-Bold.ttf",
-    "/usr/share/fonts/TTF/DejaVuSans-Bold.ttf",
-    "/System/Library/Fonts/Supplemental/Arial Bold.ttf",
-    "/Library/Fonts/Arial Bold.ttf",
-    "C:/Windows/Fonts/segoeuib.ttf",
-    "C:/Windows/Fonts/arialbd.ttf",
+PAPEL = (247, 245, 240)
+TINTA = (18, 18, 18)
+CINZA = (96, 92, 86)
+
+_DIR_FONTES = Path(__file__).resolve().parent / "fontes"
+_FONTES_PACOTE = {
+    "titulo": "SourceSerif4-Display-Bold.ttf",
+    "marca": "SourceSerif4-Display-Black.ttf",
+    "sans": "LibreFranklin-Regular.ttf",
+    "sans_forte": "LibreFranklin-SemiBold.ttf",
+}
+# Reservas do sistema, caso a pasta de fontes do pacote tenha sido removida.
+_RESERVA_SERIFA = [
+    "DejaVuSerif-Bold.ttf",
+    "/usr/share/fonts/truetype/dejavu/DejaVuSerif-Bold.ttf",
+    "/usr/share/fonts/truetype/liberation/LiberationSerif-Bold.ttf",
+    "/System/Library/Fonts/Supplemental/Georgia Bold.ttf",
+    "C:/Windows/Fonts/georgiab.ttf",
 ]
-_FONTES_NORMAL = [
+_RESERVA_SANS = [
     "DejaVuSans.ttf",
     "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf",
-    "/usr/share/fonts/dejavu/DejaVuSans.ttf",
     "/usr/share/fonts/truetype/liberation/LiberationSans-Regular.ttf",
-    "/usr/share/fonts/TTF/DejaVuSans.ttf",
     "/System/Library/Fonts/Supplemental/Arial.ttf",
-    "/Library/Fonts/Arial.ttf",
-    "C:/Windows/Fonts/segoeui.ttf",
     "C:/Windows/Fonts/arial.ttf",
 ]
+
+MESES = ["janeiro", "fevereiro", "março", "abril", "maio", "junho", "julho", "agosto", "setembro",
+         "outubro", "novembro", "dezembro"]
 
 _cache_fontes: dict[tuple[str, int, str], ImageFont.FreeTypeFont | ImageFont.ImageFont] = {}
 
 
-def carregar_fonte(tamanho: int, negrito: bool = True, preferida: str = ""):
-    chave = ("b" if negrito else "r", tamanho, preferida)
+def carregar_fonte(tamanho: int, negrito: bool = True, preferida: str = "", estilo: str = ""):
+    """Fonte para as capas.
+
+    ``estilo``: ``titulo`` (serifa da manchete), ``marca`` (serifa pesada do nome do jornal),
+    ``sans`` ou ``sans_forte``. Sem estilo, ``negrito`` escolhe entre ``titulo`` e ``sans``.
+    ``preferida`` (``[site].fonte_ttf``) só substitui a fonte da manchete.
+    """
+    estilo = estilo or ("titulo" if negrito else "sans")
+    chave = (estilo, tamanho, preferida)
     if chave in _cache_fontes:
         return _cache_fontes[chave]
-    candidatas = ([preferida] if preferida else []) + (_FONTES_NEGRITO if negrito else _FONTES_NORMAL)
+    candidatas: list[str] = []
+    if preferida and estilo == "titulo":
+        candidatas.append(preferida)
+    candidatas.append(str(_DIR_FONTES / _FONTES_PACOTE.get(estilo, _FONTES_PACOTE["titulo"])))
+    candidatas += _RESERVA_SERIFA if estilo in ("titulo", "marca") else _RESERVA_SANS
     fonte = None
     for c in candidatas:
         try:
@@ -66,6 +92,7 @@ def carregar_fonte(tamanho: int, negrito: bool = True, preferida: str = ""):
     return fonte
 
 
+# ---- cor -------------------------------------------------------------------
 def _rgb(cor: str) -> tuple[int, int, int]:
     cor = cor.lstrip("#")
     if len(cor) == 3:
@@ -73,57 +100,42 @@ def _rgb(cor: str) -> tuple[int, int, int]:
     try:
         return int(cor[0:2], 16), int(cor[2:4], 16), int(cor[4:6], 16)
     except ValueError:
-        return 37, 99, 235
+        return 31, 59, 90
 
 
 def _misturar(a: tuple[int, int, int], b: tuple[int, int, int], t: float) -> tuple[int, int, int]:
     return tuple(round(a[i] + (b[i] - a[i]) * t) for i in range(3))  # type: ignore[return-value]
 
 
-def _gradiente(tamanho: tuple[int, int], cor: str) -> Image.Image:
-    """Gradiente diagonal: cor da categoria → azul-noite, com brilho suave."""
-    w, h = tamanho
-    base = _rgb(cor)
-    escuro = (10, 14, 28)
-    inicio = _misturar(base, (255, 255, 255), 0.08)
-    fim = _misturar(base, escuro, 0.82)
-    # Gradiente calculado em baixa resolução e ampliado (rápido e suave).
-    pw, ph = 64, max(2, round(64 * h / w))
-    peq = Image.new("RGB", (pw, ph))
-    px = peq.load()
-    for y in range(ph):
-        for x in range(pw):
-            t = min(1.0, (x / pw) * 0.35 + (y / ph) * 0.85)
-            px[x, y] = _misturar(inicio, fim, t)
-    return peq.resize(tamanho, Image.BICUBIC)
+def _luminancia(c: tuple[int, int, int]) -> float:
+    def canal(v: int) -> float:
+        v = v / 255
+        return v / 12.92 if v <= 0.03928 else ((v + 0.055) / 1.055) ** 2.4
+
+    r, g, b = (canal(x) for x in c)
+    return 0.2126 * r + 0.7152 * g + 0.0722 * b
 
 
-def _decorar(img: Image.Image, semente: int) -> None:
-    w, h = img.size
-    camada = Image.new("RGBA", img.size, (0, 0, 0, 0))
-    d = ImageDraw.Draw(camada)
-    # Círculos concêntricos no canto (posição varia por matéria).
-    cx = w * (0.75 + (semente % 20) / 100)
-    cy = h * (0.12 + (semente % 13) / 100)
-    for i, r in enumerate(range(int(w * 0.18), int(w * 0.9), int(w * 0.09))):
-        d.ellipse([cx - r, cy - r, cx + r, cy + r], outline=(255, 255, 255, max(8, 34 - i * 4)), width=2)
-    # Grade de pontos sutil.
-    passo = max(24, w // 36)
-    for y in range(passo, h, passo):
-        for x in range(passo, w, passo):
-            if (x // passo + y // passo + semente) % 3 == 0:
-                d.ellipse([x - 1.5, y - 1.5, x + 1.5, y + 1.5], fill=(255, 255, 255, 18))
-    camada = camada.filter(ImageFilter.GaussianBlur(0.6))
-    img.paste(camada, (0, 0), camada)
-    # Vinheta inferior para legibilidade do texto.
-    sombra = Image.new("L", (1, 256))
-    for y in range(256):
-        sombra.putpixel((0, y), int(200 * (y / 255) ** 1.8))
-    sombra = sombra.resize((w, h))
-    preto = Image.new("RGB", img.size, (5, 7, 15))
-    img.paste(preto, (0, 0), sombra)
+def contraste(a: tuple[int, int, int], b: tuple[int, int, int]) -> float:
+    la, lb = sorted((_luminancia(a), _luminancia(b)), reverse=True)
+    return (la + 0.05) / (lb + 0.05)
 
 
+def cor_sobria(cor: str) -> tuple[int, int, int]:
+    """Deixa a cor da editoria sóbria: tira o excesso de saturação e escurece até o texto em papel
+    ficar confortável de ler (contraste >= 7, nível AAA)."""
+    r, g, b = _rgb(cor)
+    h, s, v = colorsys.rgb_to_hsv(r / 255, g / 255, b / 255)
+    s = min(s, 0.5)
+    rgb = tuple(round(x * 255) for x in colorsys.hsv_to_rgb(h, s, v))
+    for _ in range(40):
+        if contraste(rgb, PAPEL) >= 7.5:  # type: ignore[arg-type]
+            break
+        rgb = _misturar(rgb, TINTA, 0.08)  # type: ignore[arg-type]
+    return rgb  # type: ignore[return-value]
+
+
+# ---- texto -----------------------------------------------------------------
 def quebrar_linhas(texto: str, fonte, largura_max: float) -> list[str]:
     linhas: list[str] = []
     atual = ""
@@ -142,24 +154,106 @@ def quebrar_linhas(texto: str, fonte, largura_max: float) -> list[str]:
 def _ajustar_titulo(texto: str, largura: float, altura: float, maximo: int, minimo: int, max_linhas: int, preferida: str):
     tamanho = maximo
     while True:
-        fonte = carregar_fonte(tamanho, True, preferida)
+        fonte = carregar_fonte(tamanho, True, preferida, "titulo")
         linhas = quebrar_linhas(texto, fonte, largura)
-        entrelinha = int(tamanho * 1.16)
+        entrelinha = int(tamanho * 1.08)
         if (len(linhas) <= max_linhas and len(linhas) * entrelinha <= altura) or tamanho <= minimo:
             if len(linhas) > max_linhas:
                 linhas = linhas[:max_linhas]
                 linhas[-1] = linhas[-1].rstrip(".,;:") + "…"
+            elif len(linhas) > 1:
+                linhas = _equilibrar(texto, fonte, largura, len(linhas))
             return fonte, linhas, entrelinha
-        tamanho -= 4
+        tamanho -= 2
 
 
-def _pilula(d: ImageDraw.ImageDraw, xy: tuple[int, int], texto: str, fonte, cor_fundo, cor_texto, pad=(22, 12)) -> int:
+def _equilibrar(texto: str, fonte, largura: float, n: int) -> list[str]:
+    """Como o ``text-wrap: balance`` do CSS: a menor largura que mantém o mesmo número de linhas,
+    para não sobrar uma palavra sozinha na última linha da manchete."""
+    baixo, alto = largura * 0.45, largura
+    for _ in range(14):
+        meio = (baixo + alto) / 2
+        if len(quebrar_linhas(texto, fonte, meio)) <= n:
+            alto = meio
+        else:
+            baixo = meio
+    return quebrar_linhas(texto, fonte, alto)
+
+
+def _versalete(d: ImageDraw.ImageDraw, xy: tuple[float, float], texto: str, fonte, cor, espaco: float) -> float:
+    """Escreve em caixa-alta com espaçamento entre letras (chapéu de jornal). Devolve a largura."""
     x, y = xy
-    l, t, r, b = d.textbbox((0, 0), texto, font=fonte)
-    larg, alt = r - l + pad[0] * 2, b - t + pad[1] * 2
-    d.rounded_rectangle([x, y, x + larg, y + alt], radius=alt // 2, fill=cor_fundo)
-    d.text((x + pad[0] - l, y + pad[1] - t), texto, font=fonte, fill=cor_texto)
-    return larg
+    inicio = x
+    for ch in texto.upper():
+        d.text((x, y), ch, font=fonte, fill=cor)
+        x += fonte.getlength(ch) + espaco
+    return x - inicio - espaco
+
+
+def _largura_versalete(texto: str, fonte, espaco: float) -> float:
+    return sum(fonte.getlength(ch) for ch in texto.upper()) + espaco * max(0, len(texto) - 1)
+
+
+def _data_extenso(data: datetime) -> str:
+    return f"{data.day} de {MESES[data.month - 1]} de {data.year}"
+
+
+def _cabecalho(d: ImageDraw.ImageDraw, w: int, margem: int, topo: int, escala: float, site: str,
+               data: datetime | None, dominio: str = "") -> int:
+    """Nome do jornal, data à direita e fio duplo. Devolve o y logo abaixo do fio."""
+    f_marca = carregar_fonte(round(46 * escala), estilo="marca")
+    l, t, r, b = d.textbbox((0, 0), site, font=f_marca)
+    d.text((margem - l, topo - t), site, font=f_marca, fill=TINTA)
+    base = topo + (b - t)
+    f_data = carregar_fonte(round(21 * escala), estilo="sans")
+    direita = _data_extenso(data) if data is not None else dominio
+    if direita:
+        _, t2, r2, b2 = d.textbbox((0, 0), direita, font=f_data)
+        d.text((w - margem - r2, base - b2), direita, font=f_data, fill=CINZA)
+    y = base + round(20 * escala)
+    d.rectangle([margem, y, w - margem, y + max(2, round(3 * escala)) - 1], fill=TINTA)
+    y += max(2, round(3 * escala)) + max(2, round(4 * escala))
+    d.rectangle([margem, y, w - margem, y], fill=TINTA)
+    return y + 1
+
+
+def _bloco(d: ImageDraw.ImageDraw, caixa: tuple[int, int, int, int], titulo: str, categoria: str, cor,
+           escala: float, retrato: bool, fonte_preferida: str, canto_direito: str = "") -> None:
+    """Bloco de cor sólida com chapéu, fio fino e manchete em serifa (ancorada embaixo)."""
+    x0, y0, x1, y1 = caixa
+    d.rectangle(caixa, fill=cor)
+    pad = round((60 if retrato else 44) * escala)
+    texto_cor = PAPEL
+    apagado = _misturar(cor, PAPEL, 0.62)
+    f_cat = carregar_fonte(round((25 if retrato else 19) * escala), estilo="sans_forte")
+    esp = 0.16 * f_cat.size
+    _, t, _, b = d.textbbox((0, 0), "A", font=f_cat)
+    y_cat = y0 + pad
+    _versalete(d, (x0 + pad, y_cat - t), categoria, f_cat, texto_cor, esp)
+    if canto_direito:
+        f_dir = carregar_fonte(round((21 if retrato else 17) * escala), estilo="sans")
+        larg = f_dir.getlength(canto_direito)
+        _, t3, _, b3 = d.textbbox((0, 0), canto_direito, font=f_dir)
+        d.text((x1 - pad - larg, y_cat + (b - t) - b3), canto_direito, font=f_dir, fill=apagado)
+    y_fio = y_cat + (b - t) + round((22 if retrato else 16) * escala)
+    d.rectangle([x0 + pad, y_fio, x1 - pad, y_fio], fill=apagado)
+
+    largura = x1 - x0 - 2 * pad
+    topo_titulo = y_fio + round((40 if retrato else 26) * escala)
+    altura = y1 - pad - topo_titulo
+    fonte_t, linhas, entre = _ajustar_titulo(
+        titulo, largura, altura,
+        maximo=round((100 if retrato else 60) * escala),
+        minimo=round((44 if retrato else 30) * escala),
+        max_linhas=7 if retrato else 4,
+        preferida=fonte_preferida,
+    )
+    _, tt, _, bt = d.textbbox((0, 0), "Hg", font=fonte_t)
+    bloco = (len(linhas) - 1) * entre + (bt - tt)
+    y = max(topo_titulo, y1 - pad - bloco) - tt
+    for linha in linhas:
+        d.text((x0 + pad, y), linha, font=fonte_t, fill=texto_cor)
+        y += entre
 
 
 def desenhar_capa(
@@ -173,89 +267,45 @@ def desenhar_capa(
     fonte_preferida: str = "",
     rotulo_ia: bool = True,
 ) -> Image.Image:
+    """Card editorial: cabeçalho do jornal em papel + bloco da editoria + crédito."""
     w, h = tamanho
-    semente = int(hashlib.md5(titulo.encode("utf-8")).hexdigest()[:6], 16)
-    img = _gradiente(tamanho, cor)
-    _decorar(img, semente)
-    d = ImageDraw.Draw(img)
-    escala = min(w, h) / 1080
-    margem = int(72 * escala) if h > w else int(64 * escala * 1.2)
-    acento = _rgb(cor)
-
-    # Topo: marca + categoria
-    f_marca = carregar_fonte(int(34 * escala), True, fonte_preferida)
-    d.rectangle([margem, margem + 4, margem + int(10 * escala), margem + int(42 * escala)], fill=(255, 255, 255))
-    d.text((margem + int(24 * escala), margem), site.upper(), font=f_marca, fill=(255, 255, 255))
-    f_cat = carregar_fonte(int(30 * escala), True, fonte_preferida)
-    y_cat = margem + int(86 * escala)
-    _pilula(d, (margem, y_cat), categoria.upper(), f_cat, (255, 255, 255), _misturar(acento, (0, 0, 0), 0.25))
-
-    # Título
     retrato = h > w
-    rodape = int(170 * escala) if retrato else int(118 * escala)
-    topo_titulo = y_cat + int(110 * escala)
-    area_h = h - topo_titulo - rodape - margem
-    fonte_t, linhas, entre = _ajustar_titulo(
-        titulo,
-        w - margem * 2,
-        area_h,
-        maximo=int((96 if retrato else 66) * escala * (1 if retrato else 1.1)),
-        minimo=int(40 * escala),
-        max_linhas=7 if retrato else 4,
-        preferida=fonte_preferida,
-    )
-    bloco = len(linhas) * entre
-    y = (h - rodape - margem - bloco) if retrato else topo_titulo + max(0, (area_h - bloco) // 2)
-    for linha in linhas:
-        d.text((margem + 3, y + 3), linha, font=fonte_t, fill=(0, 0, 0))
-        d.text((margem, y), linha, font=fonte_t, fill=(255, 255, 255))
-        y += entre
+    escala = w / 1080 if retrato else w / 1200
+    img = Image.new("RGB", tamanho, PAPEL)
+    d = ImageDraw.Draw(img)
+    margem = round((64 if retrato else 48) * escala)
+    acento = cor_sobria(cor)
 
-    # Rodapé
-    y_rod = h - margem - int(44 * escala)
-    d.rectangle([margem, y_rod - int(26 * escala), margem + int(120 * escala), y_rod - int(20 * escala)], fill=acento)
-    f_rod = carregar_fonte(int(28 * escala), False, fonte_preferida)
-    esquerda = dominio or site
+    y = _cabecalho(d, w, margem, margem if retrato else round(40 * escala), escala, site, data, dominio)
+    rodape = round(118 * escala) if retrato else 0
+    caixa = (margem, y + round((28 if retrato else 20) * escala), w - margem - 1, h - margem - rodape)
+    _bloco(d, caixa, titulo, categoria, acento, escala, retrato, fonte_preferida,
+           canto_direito="" if retrato else dominio)
+
     if retrato:
-        esquerda = f"Leia em {dominio}" if dominio else site
-    d.text((margem, y_rod), esquerda, font=f_rod, fill=(226, 232, 240))
-    if data is not None:
-        txt = data.strftime("%d/%m/%Y")
-        largura = d.textlength(txt, font=f_rod)
-        d.text((w - margem - largura, y_rod), txt, font=f_rod, fill=(203, 213, 225))
-    if rotulo_ia and retrato:
-        f_ia = carregar_fonte(int(22 * escala), False, fonte_preferida)
-        aviso = "Conteúdo produzido com auxílio de IA · fonte citada no site"
-        d.text((margem, y_rod + int(40 * escala)), aviso, font=f_ia, fill=(148, 163, 184))
+        f_forte = carregar_fonte(round(23 * escala), estilo="sans_forte")
+        f_fino = carregar_fonte(round(19 * escala), estilo="sans")
+        y_rod = caixa[3] + round(30 * escala)
+        chamada = f"Leia a matéria completa em {dominio}" if dominio else f"Leia a matéria completa em {site}"
+        d.text((margem, y_rod), chamada, font=f_forte, fill=TINTA)
+        y_rod += round(38 * escala)
+        partes = []
+        if rotulo_ia:
+            partes.append("Texto produzido com auxílio de IA; a fonte original é citada e linkada")
+        partes.append(f"Arte: {site}")
+        d.text((margem, y_rod), " · ".join(partes), font=f_fino, fill=CINZA)
     return img
 
 
 def desenhar_arte(titulo: str, categoria: str, cor: str, site: str, tamanho: tuple[int, int], fonte_preferida: str = "") -> Image.Image:
-    """Arte do site (sem o título, que já aparece em HTML ao lado): gradiente + categoria em destaque."""
+    """Arte do site: o bloco da editoria sangrado (sem cabeçalho), com chapéu, manchete e crédito."""
     w, h = tamanho
-    semente = int(hashlib.md5(titulo.encode("utf-8")).hexdigest()[:6], 16)
-    img = _gradiente(tamanho, cor)
-    _decorar(img, semente)
-    camada = Image.new("RGBA", img.size, (0, 0, 0, 0))
-    d = ImageDraw.Draw(camada)
     escala = w / 1200
-    margem = int(56 * escala)
-    # Categoria grande e translúcida na base da imagem (sempre inteira, sem cortes).
-    texto = categoria.upper()
-    tam = int(h * 0.30)
-    fonte = carregar_fonte(tam, True, fonte_preferida)
-    while tam > 16 and fonte.getlength(texto) > w - 2 * margem:
-        tam -= 4
-        fonte = carregar_fonte(tam, True, fonte_preferida)
-    l, t, r, b = d.textbbox((0, 0), texto, font=fonte)
-    d.text((margem - l, h - margem - b), texto, font=fonte, fill=(255, 255, 255, 62))
-    d.rectangle([margem, h - margem - (b - t) - int(30 * escala), margem + int(90 * escala),
-                 h - margem - (b - t) - int(22 * escala)], fill=_rgb(cor) + (255,))
-    # Marca discreta no topo.
-    f_marca = carregar_fonte(max(12, int(26 * escala)), True, fonte_preferida)
-    d.rectangle([margem, margem + 2, margem + max(3, int(8 * escala)), margem + int(30 * escala)], fill=(255, 255, 255, 235))
-    d.text((margem + int(20 * escala), margem), site.upper(), font=f_marca, fill=(255, 255, 255, 235))
-    img.paste(camada, (0, 0), camada)
+    acento = cor_sobria(cor)
+    img = Image.new("RGB", tamanho, acento)
+    d = ImageDraw.Draw(img)
+    _bloco(d, (0, 0, w - 1, h - 1), titulo, categoria, acento, escala, False, fonte_preferida,
+           canto_direito=f"Arte: {site}")
     return img
 
 
@@ -279,8 +329,8 @@ def gerar_capas(
     social.save(pasta / "social.jpg", quality=90, optimize=True, progressive=True)
     og.save(pasta / "og.png", optimize=True)
     arte = desenhar_arte(titulo, categoria, cor, site, TAMANHO_OG, fonte_preferida)
-    arte.save(pasta / "capa.webp", quality=82, method=4)
-    arte.resize(TAMANHO_MINI, Image.LANCZOS).save(pasta / "mini.webp", quality=80, method=4)
+    arte.save(pasta / "capa.webp", quality=86, method=4)
+    arte.resize(TAMANHO_MINI, Image.LANCZOS).save(pasta / "mini.webp", quality=84, method=4)
     return {
         "social": f"{slug}/social.png",
         "social_jpg": f"{slug}/social.jpg",
@@ -291,14 +341,16 @@ def gerar_capas(
 
 
 def gerar_logo_svg(nome: str, cor: str) -> str:
-    """Favicon SVG simples com a inicial do site."""
+    """Favicon SVG: a inicial do jornal em serifa, preta sobre papel, com o fio da cor de destaque."""
     inicial = (nome.strip()[:1] or "N").upper()
     return (
         '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">'
-        f'<rect width="64" height="64" rx="14" fill="{cor}"/>'
-        '<text x="32" y="44" font-family="Arial,Helvetica,sans-serif" font-size="36" font-weight="700" '
-        f'text-anchor="middle" fill="#fff">{inicial}</text></svg>'
+        '<rect width="64" height="64" fill="#f7f5f0"/>'
+        f'<rect x="8" y="54" width="48" height="3" fill="{cor}"/>'
+        '<text x="32" y="47" font-family="Georgia,\'Times New Roman\',serif" font-size="46" font-weight="700" '
+        f'text-anchor="middle" fill="#121212">{inicial}</text></svg>'
     )
 
 
-__all__ = ["gerar_capas", "desenhar_capa", "desenhar_arte", "carregar_fonte", "TAMANHO_SOCIAL", "TAMANHO_OG", "gerar_logo_svg"]
+__all__ = ["gerar_capas", "desenhar_capa", "desenhar_arte", "carregar_fonte", "cor_sobria", "TAMANHO_SOCIAL",
+           "TAMANHO_OG", "gerar_logo_svg"]

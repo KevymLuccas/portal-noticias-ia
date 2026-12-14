@@ -1,48 +1,57 @@
 {% extends "base.html" %}
-{% from "_macros.html" import card, linha, selo, lateral %}
+{% from "_macros.html" import chamada, selo %}
+{% block corpo_classe %}capa{% endblock %}
 {% block conteudo %}
 <h1 class="sr">{{ site.nome }} — {{ site.slogan }}</h1>
 {% if destaque %}
-<section class="vitrine" aria-label="Destaques">
-  <article class="principal">
-    <a class="principal-img" href="{{ destaque.url }}" tabindex="-1" aria-hidden="true">
-      {% if destaque.img_capa %}<img src="{{ destaque.img_capa }}" alt="" width="1200" height="630" fetchpriority="high" decoding="async">{% endif %}
-    </a>
-    <div class="principal-corpo">
+<section class="primeira{% if not ultimas %} sem-ultimas{% endif %}" aria-label="Primeira página">
+  {% if ultimas %}
+  <aside class="col-ultimas" aria-labelledby="t-ultimas">
+    <h2 class="rubrica" id="t-ultimas">Últimas</h2>
+    <ol class="ultimas">
+      {% for a in ultimas %}
+      <li>{{ selo(a.categoria, raiz) }}<a href="{{ a.url }}">{{ a.titulo }}</a></li>
+      {% endfor %}
+    </ol>
+  </aside>
+  {% endif %}
+  <div class="col-manchete">
+    <article class="manchete">
       {{ selo(destaque.categoria, raiz) }}
       <h2><a href="{{ destaque.url }}">{{ destaque.titulo }}</a></h2>
-      <p>{{ destaque.subtitulo }}</p>
-      <div class="meta"><time datetime="{{ destaque.data_iso }}">{{ destaque.data_fmt }}</time><span>·</span><span>Fonte: {{ destaque.fonte_nome }}</span></div>
+      <p class="fina">{{ destaque.subtitulo }}</p>
+      <p class="meta"><time datetime="{{ destaque.data_iso }}">{{ destaque.data_fmt }}</time> · com informações de {{ destaque.fonte_nome }} · {{ destaque.leitura }} min de leitura</p>
+    </article>
+    {% if secundarias %}
+    <div class="sub-manchete">
+      {% for a in secundarias %}{{ chamada(a, raiz, "m", true, true, false) }}{% endfor %}
     </div>
-  </article>
-  <div class="secundarias">
-    {% for a in laterais %}{{ linha(a, raiz) }}{% endfor %}
+    {% endif %}
+  </div>
+  <div class="col-direita">
+    {% for a in coluna %}{{ chamada(a, raiz, "p", loop.first, true, false) }}{% endfor %}
+    <section class="nota-redacao">
+      <h2 class="rubrica">Como produzimos</h2>
+      <p>Esta edição é montada automaticamente. Cada matéria é redigida com auxílio de IA a partir de uma reportagem de veículo identificado, citado e linkado no texto.</p>
+      <p><a class="seta" href="sobre.html">Política editorial</a></p>
+    </section>
   </div>
 </section>
 
-<div class="duas-colunas">
-  <div>
-    <section aria-labelledby="t-ultimas">
-      <div class="secao-cab"><h2 id="t-ultimas">Últimas notícias</h2></div>
-      <div class="grade">
-        {% for a in ultimas %}{{ card(a, raiz) }}{% endfor %}
-      </div>
-    </section>
-
-    {% for c in categorias %}
-    {% set lista = por_categoria.get(c.slug, []) %}
-    {% if lista %}
-    <section class="secao-cat" aria-labelledby="t-{{ c.slug }}" style="--cor: {{ c.cor }}">
-      <div class="secao-cab"><h2 id="t-{{ c.slug }}">{{ c.nome }}</h2><a href="categoria/{{ c.slug }}.html">Ver todas <span aria-hidden="true">→</span></a></div>
-      <div class="grade grade-4">
-        {% for a in lista[:4] %}{{ card(a, raiz) }}{% endfor %}
-      </div>
-    </section>
-    {% endif %}
-    {% endfor %}
+{% for c in categorias %}
+{% set lista = por_categoria.get(c.slug, []) %}
+{% if lista %}
+<section class="editoria" aria-labelledby="t-{{ c.slug }}" style="--cor: {{ c.cor }}">
+  <header class="editoria-cab">
+    <h2 id="t-{{ c.slug }}"><a href="categoria/{{ c.slug }}.html">{{ c.nome }}</a></h2>
+    <a class="seta" href="categoria/{{ c.slug }}.html">Mais de {{ c.nome }}</a>
+  </header>
+  <div class="editoria-grade">
+    {% for a in lista[:4] %}{{ chamada(a, raiz, "g" if loop.first else "p", loop.first, false, false) }}{% endfor %}
   </div>
-  {{ lateral(mais_recentes, raiz, site) }}
-</div>
+</section>
+{% endif %}
+{% endfor %}
 {% else %}
 <section class="vazio">
   <h2>Nenhuma notícia publicada ainda</h2>
